@@ -64,5 +64,3 @@ def generate_greedy_trap_graph(size):
     ]
 
     return matrix
-
-    
