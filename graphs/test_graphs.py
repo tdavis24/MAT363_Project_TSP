@@ -11,7 +11,7 @@
     Returns:
         An n x n adjacency matrix
 """
-def generate_uniform_graph(size, weight=1):
+def generate_uniform_graph(size=5, weight=1):
 
     matrix = [[0 for _ in range(size)] for _ in range(size)]
 
@@ -24,7 +24,7 @@ def generate_uniform_graph(size, weight=1):
     return matrix
 
 """
-    Generate a graph with an expensive closing edge
+    Generate a graph with an expensive closing edge ( a greedy trap)
 
     Args:
         size: Number of vertices
@@ -32,7 +32,7 @@ def generate_uniform_graph(size, weight=1):
     Returns:
         An n x n adjacency matrix
 """
-def generate_large_last_graph(size):
+def generate_greedy_trap_graph(size=5):
 
     matrix = [[0 for _ in range(size)] for _ in range(size)]
 
@@ -42,25 +42,7 @@ def generate_large_last_graph(size):
             matrix[i][j] = 1
             matrix[j][i] = 1
 
-    matrix[0][size] = 10
-    matrix[size][0] = 10
-
-    return matrix
-
-"""
-    Generate a graph that is a trap for a greedy algorithm
-
-    Returns:
-        An 5 x 5 adjacency matrix
-"""
-def generate_greedy_trap_graph(size):
-
-    matrix = [
-        [0, 1, 2, 2, 20],
-        [1, 0, 1, 2, 2],
-        [2, 1, 0, 1, 2],
-        [2, 2, 1, 0, 1],
-        [20, 2, 2, 1, 0]
-    ]
+    matrix[0][size - 1] = 10
+    matrix[size - 1][0] = 10
 
     return matrix
