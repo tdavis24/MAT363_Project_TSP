@@ -13,6 +13,7 @@ import matplotlib # used to generate visuals for algorithm comparison
 # import implementation of other logic
 from algorithms.nearest_neighbor import nearest_neighbor
 from algorithms.brute_force import brute_force_solve
+from algorithms.custom_algorithm import custom_algorithm
 from graphs.random_graphs import (generate_normal_dist_graph, generate_random_graph)
 from graphs.test_graphs import (generate_greedy_trap_graph, generate_uniform_graph)
 from visualizations.graph_visualization import draw_tour_comparison

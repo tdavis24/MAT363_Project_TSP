@@ -156,8 +156,8 @@ def draw_tour_comparison(
         seed,
         nn_tour,
         custom_tour,
-        graph_name="TSP Grsaph"
-):
+        graph_name="TSP Graph"
+):    
     graph = build_graph(graph_matrix)
 
     # calculate the positions once so everything is positioned exactly the same between subgraphs
