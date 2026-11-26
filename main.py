@@ -115,11 +115,71 @@ for index in range(len(RANDOM_GRAPH_SIZES)):
 best_tour_greedy, _ = brute_force_solve(greedy_graph)
 best_tour_uniform, _ = brute_force_solve(uniform_graph)
 
-best_tour_random = [0 for _ in range(3)] # brute force the first 3 random graphs, otherwise program runtime skyrockets due to O(n!) time complexity
-best_tour_normal_dist = [0 for _ in range(3)] # brute force the first 3 normal distribution graphs, otherwise program runtime skyrockets due to O(n!) time complexity
+best_tours_random = [0 for _ in range(3)] # brute force the first 3 random graphs, otherwise program runtime skyrockets due to O(n!) time complexity
+best_tours_normal_dist = [0 for _ in range(3)] # brute force the first 3 normal distribution graphs, otherwise program runtime skyrockets due to O(n!) time complexity
 
 for index in range(3):
-    best_tour_random[index], _ = brute_force_solve(random_graphs[index])
-    best_tour_normal_dist[index], _ = brute_force_solve(normal_dist_graphs[index])
+    best_tours_random[index], _ = brute_force_solve(random_graphs[index])
+    best_tours_normal_dist[index], _ = brute_force_solve(normal_dist_graphs[index])
 
 
+# save graphs and tour comparison as HTML 
+draw_tour_comparison(
+    greedy_graph,
+    SEED,
+    nn_tour_greedy,
+    custom_tour_greedy,
+    best_tour_greedy,
+    "TSP Graph - Greedy Graph",
+    "HTML/greedy_graph"
+)
+
+draw_tour_comparison(
+    uniform_graph,
+    SEED,
+    nn_tour_uniform,
+    custom_tour_uniform,
+    best_tour_uniform,
+    "TSP Graph - Uniform Graph",
+    "HTML/uniform_graph"
+)
+
+for index in range(3):
+    draw_tour_comparison(
+        random_graphs[index],
+        SEED,
+        nn_tours_random[index],
+        custom_tours_random[index],
+        best_tours_random[index],
+        "TSP Graph - Random Graph",
+        f"HTML/random_graph/{RANDOM_GRAPH_SIZES[index]}_vertices"
+    )
+
+    draw_tour_comparison(
+        normal_dist_graphs[index],
+        SEED,
+        nn_tours_normal_dist[index],
+        custom_tours_normal_dist[index],
+        best_tours_normal_dist[index],
+        "TSP Graph - Normal Distribution",
+        f"HTML/normal_dist_graph/{RANDOM_GRAPH_SIZES[index]}_vertices"
+    )
+
+for size in RANDOM_GRAPH_SIZES[3:]:
+    draw_tour_comparison(
+            random_graphs[RANDOM_GRAPH_SIZES.index(size)],
+            SEED,
+            nn_tours_random[RANDOM_GRAPH_SIZES.index(size)],
+            custom_tours_random[RANDOM_GRAPH_SIZES.index(size)],
+            graph_name="TSP Graph - Random Graph",
+            output_dir=f"HTML/random_graph/{size}_vertices"
+        )
+    
+    draw_tour_comparison(
+        normal_dist_graphs[RANDOM_GRAPH_SIZES.index(size)],
+        SEED,
+        nn_tours_normal_dist[RANDOM_GRAPH_SIZES.index(size)],
+        custom_tours_normal_dist[RANDOM_GRAPH_SIZES.index(size)],
+        graph_name="TSP Graph - Normal Distribution",
+        output_dir=f"HTML/normal_dist_graph/{size}_vertices"
+    )

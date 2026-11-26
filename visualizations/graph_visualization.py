@@ -317,9 +317,9 @@ def draw_tour_comparison(
         seed,
         nn_tour,
         custom_tour,
-        best_tour,
+        best_tour=None,
         graph_name="TSP Graph",
-        output_dir="visualizations"
+        output_dir="HTML"
 ):    
     
     graph = build_graph(graph_matrix)
@@ -332,7 +332,8 @@ def draw_tour_comparison(
     # get the edges from each algorithms' tour
     nn_edges = get_tour_edges(nn_tour)
     custom_edges = get_tour_edges(custom_tour)
-    best_edges = get_tour_edges(best_tour)
+    if best_tour:
+        best_edges = get_tour_edges(best_tour)
 
     # identify unique and shared edges
     shared_edges = nn_edges & custom_edges
@@ -349,14 +350,16 @@ def draw_tour_comparison(
         combined_edge_weights = all_edge_weights
         nn_edge_weights = all_edge_weights
         custom_edge_weights = all_edge_weights
-        best_edge_weights = all_edge_weights
+        if best_tour:
+            best_edge_weights = all_edge_weights
     else:
         initial_edge_weights = []
 
         combined_edge_weights = list(nn_edges | custom_edges)
         nn_edge_weights = list(nn_edges)
         custom_edge_weights = list(custom_edges)
-        best_edge_weights = list(best_edges)
+        if best_tour:
+            best_edge_weights = list(best_edges)
 
     # calculate tour costs
     nn_cost = calculate_tour_cost(graph_matrix, nn_tour)
@@ -390,15 +393,16 @@ def draw_tour_comparison(
         weight_edges=custom_edge_weights
     )
 
-    # draw brute force graph
-    best_fig = create_graph_figure(
-        graph,
-        positions,
-        "Brute Force Tour",
-        tour_edges=best_edges,
-        route_color="magenta",
-        weight_edges=best_edge_weights
-    )
+    # draw brute force graph if one is available
+    if best_tour:
+        best_fig = create_graph_figure(
+            graph,
+            positions,
+            "Brute Force Tour",
+            tour_edges=best_edges,
+            route_color="magenta",
+            weight_edges=best_edge_weights
+        )
 
     # draw combined graph
     combined_fig = go.Figure()
@@ -539,10 +543,11 @@ def draw_tour_comparison(
         include_plotlyjs=True
     )
 
-    best_fig.write_html(
-        os.path.join(output_dir, "best_tour.html"),
-        include_plotlyjs=True
-    )
+    if best_tour:
+        best_fig.write_html(
+            os.path.join(output_dir, "best_tour.html"),
+            include_plotlyjs=True
+        )
 
     combined_fig.write_html(
         os.path.join(output_dir, "combined_tours.html"),
