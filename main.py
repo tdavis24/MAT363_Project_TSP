@@ -5,7 +5,6 @@
 
 # Designed and created by: Tanner Davis | Josiah Domercant | Thomas Makransky
 
-
 # import necessary libraries
 import time as time # used to measure execution time for comparison of algorithms
 
@@ -20,26 +19,38 @@ from visualizations.graph_visualization import draw_tour_comparison
 # set gloabl variables
 SEED = 363 # used for random number generator initialization for reproducability
 RANDOM_GRAPH_SIZES = [5, 10, 15, 20, 30, 40, 50] # used for time complexity comparison between both algorithms
+NUM_INSTANCES = 10 # used to be able to take average runtime for the same algorithm on the same graph
+
+# define helper function
+"""
+    Runs a TSP algorithm and measures the execution time
+
+    Args:
+        algorithm: TSP algorithm to execute
+        graph_matrix: Adjacency matrix representing the graph
+
+    Returns:
+        tour: Generated TSP tour
+        runtime: Execution time in seconds
+"""
+def test_algorithm(algorithm, graph_matrix):
+    
+    start_time = time.perf_counter()
+
+    tour = algorithm(graph_matrix)
+
+    end_time = time.perf_counter()
+
+    runtime = end_time - start_time
+
+    return tour, runtime
+
+
 
 # generate the graphs used for algorithm testing
 greedy_graph = generate_greedy_trap_graph(10)
 uniform_graph = generate_uniform_graph(5, 1)
 
-nn_tour_greedy = nearest_neighbor(greedy_graph)
-custom_tour_greedy = custom_algorithm(greedy_graph)
-best_tour_greedy, best_cost = brute_force_solve(greedy_graph)
-
-draw_tour_comparison(
-    greedy_graph,
-    SEED,
-    nn_tour_greedy,
-    custom_tour_greedy,
-    best_tour_greedy,
-    "Greedy Graph",
-    "HTML/greedy_graph"
-)
-
-"""
 random_graphs = [0 for _ in range(len(RANDOM_GRAPH_SIZES))]
 for size in RANDOM_GRAPH_SIZES:
     random_graphs[RANDOM_GRAPH_SIZES.index(size)] = generate_random_graph(SEED, size=size)
@@ -47,4 +58,3 @@ for size in RANDOM_GRAPH_SIZES:
 normal_dist_graphs = [0 for _ in range(len(RANDOM_GRAPH_SIZES))]
 for size in RANDOM_GRAPH_SIZES:
     normal_dist_graphs[RANDOM_GRAPH_SIZES.index(size)] = generate_normal_dist_graph(SEED, size=size)
-"""
