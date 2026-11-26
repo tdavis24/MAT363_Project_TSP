@@ -47,7 +47,7 @@ def generate_random_graph(seed, size, min_weight=1, max_weight=100):
     Returns:
         An adjacency matrix for the graph (size n x n)
 """
-def generate_normal_dist_graph(seed, size, mean=50, std_dev=15, min_weight=1, max_weight=1):
+def generate_normal_dist_graph(seed, size, mean=50, std_dev=15, min_weight=1, max_weight=100):
 
     rand = random.Random(seed)
 

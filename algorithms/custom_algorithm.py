@@ -92,28 +92,26 @@ def build_mst(graph_matrix):
     return minimum_spanning_tree
 
 """
-    Find the maximum weight simple path in a minimum spanning tree
+    Find the longest path by number of visited vertices in a minimum spanning tree
 
     Args:
         mst: Minimum spanning tree used to find maximum weigth path
 
     Returns:
-        Best path found in the MST
+        Longest path found in the MST
 """
 def find_longest_path(mst):
 
     number_of_vertices = len(mst)
     best_path = []
-    best_cost = -1
 
     for start in range(number_of_vertices):
-        stack = [(start, -1, 0, [start])]
+        stack = [(start, -1, [start])]
 
         while stack:
-            current, previous, cost, path = stack.pop()
+            current, previous, path = stack.pop()
 
-            if cost > best_cost:
-                best_cost = cost
+            if len(path) > len(best_path):
                 best_path = path
 
             for neighbor, weight, in mst[current]:
@@ -121,7 +119,6 @@ def find_longest_path(mst):
                     stack.append((
                         neighbor,
                         current,
-                        cost + weight,
                         path + [neighbor]
                     ))
 
