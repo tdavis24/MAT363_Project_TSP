@@ -18,22 +18,23 @@ from visualizations.graph_visualization import draw_tour_comparison
 
 # set gloabl variables
 SEED = 363 # used for random number generator initialization for reproducability
-RANDOM_GRAPH_SIZES = [5, 10, 15, 20, 30, 40, 50] # used for time complexity comparison between both algorithms
+RANDOM_GRAPH_SIZES = [5, 10, 12, 15, 20, 30, 40, 50] # used for time complexity comparison between both algorithms
 NUM_INSTANCES = 10 # used to be able to take average runtime for the same algorithm on the same graph
 
-# define helper function
+# define helper functions
 """
     Runs a TSP algorithm and measures the execution time
 
     Args:
         algorithm: TSP algorithm to execute
         graph_matrix: Adjacency matrix representing the graph
+        runtime_dict: Dictionary to store the runtime
+        algorithm_name: Name of the algorithm for dict lookup
 
     Returns:
         tour: Generated TSP tour
-        runtime: Execution time in seconds
 """
-def test_algorithm(algorithm, graph_matrix):
+def test_algorithm(algorithm, graph_matrix, runtime_dict, algorithm_name):
     
     start_time = time.perf_counter()
 
@@ -43,8 +44,21 @@ def test_algorithm(algorithm, graph_matrix):
 
     runtime = end_time - start_time
 
-    return tour, runtime
+    runtime_dict[algorithm_name].append(f"{runtime:08f}")
 
+    return tour
+
+"""
+    Creates a dictionary to store runtimes for multiple executions of an given algorithm on a single graph
+
+    Returns:
+        A dict object that stores runtimes for each algorithm
+"""
+def initialize_runtime_dict():
+    return {
+        "nearest_neighbor": [],
+        "custom_algorithm": []
+    }
 
 
 # generate the graphs used for algorithm testing
@@ -58,3 +72,54 @@ for size in RANDOM_GRAPH_SIZES:
 normal_dist_graphs = [0 for _ in range(len(RANDOM_GRAPH_SIZES))]
 for size in RANDOM_GRAPH_SIZES:
     normal_dist_graphs[RANDOM_GRAPH_SIZES.index(size)] = generate_normal_dist_graph(SEED, size=size)
+
+# generate dictionaries to store runtimes for each graph
+greedy_graph_runtimes = initialize_runtime_dict()
+uniform_graph_runtimes = initialize_runtime_dict()
+
+random_graphs_runtimes = [
+    initialize_runtime_dict() for _ in RANDOM_GRAPH_SIZES
+]
+
+normal_dist_graphs_runtimes =[
+    initialize_runtime_dict() for _ in RANDOM_GRAPH_SIZES
+]
+
+
+# generate containers for the tours
+nn_tour_greedy = []
+custom_tour_greedy = []
+nn_tour_uniform = []
+custom_tour_uniform = []
+nn_tours_random = [0 for _ in RANDOM_GRAPH_SIZES]
+nn_tours_normal_dist = [0 for _ in RANDOM_GRAPH_SIZES]
+custom_tours_random = [0 for _ in RANDOM_GRAPH_SIZES]
+custom_tours_normal_dist = [0 for _ in RANDOM_GRAPH_SIZES]
+
+# generate tours and calculate runtimes
+for _ in range(NUM_INSTANCES):
+    nn_tour_greedy = test_algorithm(nearest_neighbor, greedy_graph, greedy_graph_runtimes, "nearest_neighbor")
+    nn_tour_uniform = test_algorithm(nearest_neighbor, uniform_graph, uniform_graph_runtimes, "nearest_neighbor")
+    custom_tour_greedy = test_algorithm(custom_algorithm, greedy_graph, greedy_graph_runtimes, "custom_algorithm")
+    nn_tour_uniform = test_algorithm(custom_algorithm, uniform_graph, uniform_graph_runtimes, "custom_algorithm")
+
+for index in range(len(RANDOM_GRAPH_SIZES)):
+    for _ in range(NUM_INSTANCES):
+        nn_tours_random[index] = test_algorithm(nearest_neighbor, random_graphs[index], random_graphs_runtimes[index], "nearest_neighbor")
+        nn_tours_normal_dist[index] = test_algorithm(nearest_neighbor, normal_dist_graphs[index], normal_dist_graphs_runtimes[index], "nearest_neighbor")
+        custom_tours_random[index] = test_algorithm(custom_algorithm, random_graphs[index], random_graphs_runtimes[index], "custom_algorithm")
+        custom_tours_normal_dist[index] = test_algorithm(custom_algorithm, normal_dist_graphs[index], normal_dist_graphs_runtimes[index], "custom_algorithm")
+
+
+# brute force solve each graph for comparison
+best_tour_greedy, _ = brute_force_solve(greedy_graph)
+best_tour_uniform, _ = brute_force_solve(uniform_graph)
+
+best_tour_random = [0 for _ in range(3)] # brute force the first 3 random graphs, otherwise program runtime skyrockets due to O(n!) time complexity
+best_tour_normal_dist = [0 for _ in range(3)] # brute force the first 3 normal distribution graphs, otherwise program runtime skyrockets due to O(n!) time complexity
+
+for index in range(3):
+    best_tour_random[index], _ = brute_force_solve(random_graphs[index])
+    best_tour_normal_dist[index], _ = brute_force_solve(normal_dist_graphs[index])
+
+
