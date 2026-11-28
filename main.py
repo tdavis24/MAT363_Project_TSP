@@ -15,6 +15,12 @@ from algorithms.custom_algorithm import custom_algorithm
 from graphs.random_graphs import (generate_normal_dist_graph, generate_random_graph)
 from graphs.test_graphs import (generate_greedy_trap_graph, generate_uniform_graph)
 from visualizations.graph_visualization import draw_tour_comparison
+from visualizations.comparison_visualization import (
+    plot_runtime_comparison,
+    plot_cost_comparison,
+    plot_accuracy_comparison,
+    plot_special_comparison
+)
 
 # set gloabl variables
 SEED = 363 # used for random number generator initialization for reproducability
@@ -101,7 +107,7 @@ for _ in range(NUM_INSTANCES):
     nn_tour_greedy = test_algorithm(nearest_neighbor, greedy_graph, greedy_graph_runtimes, "nearest_neighbor")
     nn_tour_uniform = test_algorithm(nearest_neighbor, uniform_graph, uniform_graph_runtimes, "nearest_neighbor")
     custom_tour_greedy = test_algorithm(custom_algorithm, greedy_graph, greedy_graph_runtimes, "custom_algorithm")
-    nn_tour_uniform = test_algorithm(custom_algorithm, uniform_graph, uniform_graph_runtimes, "custom_algorithm")
+    custom_tour_uniform = test_algorithm(custom_algorithm, uniform_graph, uniform_graph_runtimes, "custom_algorithm")
 
 for index in range(len(RANDOM_GRAPH_SIZES)):
     for _ in range(NUM_INSTANCES):
@@ -183,3 +189,62 @@ for size in RANDOM_GRAPH_SIZES[3:]:
         graph_name="TSP Graph - Normal Distribution",
         output_dir=f"HTML/normal_dist_graph/{size}_vertices"
     )
+
+# compare runtimes for random and normal distribution graphs
+plot_runtime_comparison(
+    RANDOM_GRAPH_SIZES,
+    random_graphs_runtimes,
+    "Random Graphs"
+)
+
+plot_runtime_comparison(
+    RANDOM_GRAPH_SIZES,
+    normal_dist_graphs_runtimes,
+    "Normal Distribution Graphs"
+)
+
+# compare tour costs
+plot_cost_comparison(
+    RANDOM_GRAPH_SIZES,
+    random_graphs,
+    nn_tours_random,
+    custom_tours_random,
+    "Random Graphs"
+)
+
+plot_cost_comparison(
+    RANDOM_GRAPH_SIZES,
+    normal_dist_graphs,
+    nn_tours_normal_dist,
+    custom_tours_normal_dist,
+    "Normal Distribution Graphs"
+)
+
+# compare accuracy against brute force
+plot_accuracy_comparison(
+    RANDOM_GRAPH_SIZES,
+    random_graphs,
+    nn_tours_random,
+    custom_tours_random,
+    best_tours_random,
+    "Random Graphs"
+)
+
+plot_accuracy_comparison(
+    RANDOM_GRAPH_SIZES,
+    normal_dist_graphs,
+    nn_tours_normal_dist,
+    custom_tours_normal_dist,
+    best_tours_normal_dist,
+    "Normal Distribution Graphs"
+)
+
+# compare special test graphs
+plot_special_comparison(
+    [uniform_graph, greedy_graph],
+    [nn_tour_uniform, nn_tour_greedy],
+    [custom_tour_uniform, custom_tour_greedy],
+    [best_tour_uniform, best_tour_greedy]
+)
+
+print("Comparison graphs saved.")
